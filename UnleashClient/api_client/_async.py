@@ -10,7 +10,7 @@ from UnleashClient._headers import _HeaderFactory
 from UnleashClient._retry import _send_with_retries_async
 from UnleashClient.api_client._shared import (
     FetchResult,
-    _decode_body,
+    _decode_feature_body,
     _emit_fetch_completed,
     _failure_status,
     _fetched_status,
@@ -147,7 +147,7 @@ class _AsyncUnleashApiClient:
                     FetchStatus.NOT_CHANGED,
                 )
 
-            raw_state = _decode_body(resp)
+            raw_state = _decode_feature_body(resp)
             return (
                 FetchResult(raw_state, fetched_etag),
                 _fetched_status(raw_state),

@@ -90,6 +90,28 @@ def test_an_etag_in_a_plain_dict_is_sent_back_on_the_next_fetch(tmp_path):
     assert second.headers["If-None-Match"] == ETAG_VALUE
 
 
+def test_invalid_json_does_not_replace_cached_features(tmp_path, mocker):
+    transport = PlainDictEtagTransport(flag("testFlag", True))
+    execute = transport.execute
+    send = mocker.patch.object(transport, "execute", side_effect=execute)
+    metrics = MetricsOptions(disabled=True, disable_registration=True)
+
+    with build_client(tmp_path, transport, metrics=metrics) as client:
+        assert client.is_enabled("testFlag")
+        send.side_effect = [
+            Response(status=200, headers={"ETag": "invalid"}, body=b"<html></html>"),
+            Response(status=403, headers={}, body=b""),
+            Response(status=403, headers={}, body=b""),
+        ]
+        client.connector._fetch_and_load()
+        client.connector._fetch_and_load()
+
+    with build_client(tmp_path, transport, metrics=metrics) as restarted:
+        assert restarted.is_enabled("testFlag")
+
+    assert send.call_args_list[2].args[0].headers["If-None-Match"] == ETAG_VALUE
+
+
 @responses.activate
 def test_the_client_never_closes_a_session_passed_in(tmp_path, mocker):
     responses.add(
