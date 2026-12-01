@@ -4,6 +4,7 @@ classified and reported, and reading a response. Names no HTTP library.
 """
 
 import codecs
+import json
 import uuid
 from typing import NamedTuple, Optional
 
@@ -94,6 +95,13 @@ def _decode_body(resp: Response) -> str:
     except LookupError:
         charset = "utf-8"
     return resp.body.decode(charset)
+
+
+def _decode_feature_body(resp: Response) -> str:
+    raw_state = _decode_body(resp)
+    if raw_state:
+        json.loads(raw_state)
+    return raw_state
 
 
 def _log_resp_info(resp: Response) -> None:
