@@ -46,11 +46,11 @@ class FileCache(BaseCache):
     """
     The default cache for UnleashClient.  Uses `fcache <https://pypi.org/project/fcache/>`_ behind the scenes.
 
-    You can boostrap the FileCache with initial configuration to improve resiliency on startup.  To do so:
+    You can bootstrap the FileCache with initial configuration to improve resiliency on startup.  To do so:
 
     - Create a new FileCache instance.
     - Bootstrap the FileCache.
-    - Pass your FileCache instance to UnleashClient at initialization along with `boostrap=true`.
+    - Pass the bootstrapped FileCache to UnleashClient using the ``cache`` argument.
 
     You can bootstrap from a dictionary, a json file, or from a URL.  In all cases, configuration should match the Unleash `/api/client/features <https://docs.getunleash.io/api/client/features>`_ endpoint.
 
@@ -63,7 +63,7 @@ class FileCache(BaseCache):
         from UnleashClient import UnleashClient
 
         my_cache = FileCache("HAMSTER_API")
-        my_cache.bootstrap_from_file(Path("/path/to/boostrap.json"))
+        my_cache.bootstrap_from_file(Path("/path/to/bootstrap.json"))
         unleash_client = UnleashClient(
             "https://my.unleash.server.com",
             "HAMSTER_API",
@@ -87,8 +87,6 @@ class FileCache(BaseCache):
         """
         Loads initial Unleash configuration from a dictionary.
 
-        Note: Pre-seeded configuration will only be used if UnleashClient is initialized with `bootstrap=true`.
-
         :param initial_config: Dictionary that contains initial configuration.
         """
         self.set(FEATURES_URL, json.dumps(initial_config))
@@ -97,8 +95,6 @@ class FileCache(BaseCache):
     def bootstrap_from_file(self, initial_config_file: Path) -> None:
         """
         Loads initial Unleash configuration from a file.
-
-        Note: Pre-seeded configuration will only be used if UnleashClient is initialized with `bootstrap=true`.
 
         :param initial_configuration_file: Path to document containing initial configuration.  Must be JSON.
         """
@@ -114,8 +110,6 @@ class FileCache(BaseCache):
     ) -> None:
         """
         Loads initial Unleash configuration from a url.
-
-        Note: Pre-seeded configuration will only be used if UnleashClient is initialized with `bootstrap=true`.
 
         :param initial_configuration_url: Url that returns document containing initial configuration.  Must return JSON.
         :param headers: Headers to use when GETing the initial configuration URL.
