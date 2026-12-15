@@ -40,7 +40,9 @@ class _ContextEnricher:
             "appName": self._config.app_name,
             "environment": self._config.environment,
         }
-        new_context.update(context or {})
+        # A None value means "not set": leave it out so the engine sees the field
+        # as absent instead of the string "None".
+        new_context.update({k: v for k, v in (context or {}).items() if v is not None})
 
         if "currentTime" not in new_context:
             new_context["currentTime"] = datetime.now(timezone.utc).isoformat()
@@ -56,9 +58,9 @@ class _ContextEnricher:
         return safe_context
 
     def _extract_properties(self, context: dict) -> dict:
-        properties = context.get("properties", {})
+        properties = context.get("properties") or {}
         extracted_fields = {
             k: v for k, v in context.items() if k not in BASE_CONTEXT_FIELDS
         }
-        extracted_fields.update(properties)
+        extracted_fields.update({k: v for k, v in properties.items() if v is not None})
         return extracted_fields
